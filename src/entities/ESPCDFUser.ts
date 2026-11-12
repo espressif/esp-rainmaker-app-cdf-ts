@@ -26,7 +26,9 @@ import {
   ESPCDFAssumeRoleResponse,
 } from "../types";
 import type { ESPCDFSyncOptions } from "../types/cdf";
+import type { ESPCDFSessionEndReason } from "../types/entities/user";
 import { dedupe } from "../utils/singleFlight";
+import { USER_EVENT_SESSION_ENDED } from "../utils/constants";
 import {
   ESPCDFOperationEventEmitter,
   ESPCDFOperationListener,
@@ -44,6 +46,7 @@ export class ESPCDFUser implements ESPCDFUserInterface {
     ESPCDFUser,
     ESPCDFUserOperationType
   >;
+  #sessionEndedReported = false;
 
   constructor(userData: ESPCDFUserInterface) {
     Object.assign(this, userData);
@@ -74,6 +77,17 @@ export class ESPCDFUser implements ESPCDFUserInterface {
    */
   dispose(): void {
     this.events.dispose();
+  }
+
+  /**
+   * Reports that the SDK session is gone (tokens cleared by a 401 or a
+   * rejected refresh). Clears the stores and the snapshot, like `logout`, and
+   * emits `sessionEnded` once so the app can leave the signed-in screens.
+   */
+  sessionEnded(reason: ESPCDFSessionEndReason): void {
+    if (this.#sessionEndedReported) return;
+    this.#sessionEndedReported = true;
+    this.emit(USER_EVENT_SESSION_ENDED, true, { reason });
   }
 
   /**

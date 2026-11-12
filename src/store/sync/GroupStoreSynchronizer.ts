@@ -412,9 +412,9 @@ export class GroupStoreSynchronizer {
     }
   }
 
-  /** Fetched nodes land through the store, which also fills the home's rooms. */
+  /** Fetched nodes land through the store, which also fills the home's rooms and drops snapshot nodes the reply lacks. */
   private syncGroupNodes(group: ESPCDFGroup, nodes: ESPCDFNode[]): void {
-    this.groupStore.attachNodesToGroup(group.id, nodes);
+    this.groupStore.attachNodesToGroup(group.id, nodes, { complete: true });
   }
 
   /**
