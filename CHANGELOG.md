@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.4.1]
+
+### Added
+
+- **`user.sessionEnded(reason)`**: for adaptors to report that the SDK session is gone (a 401, a rejected token refresh, or no stored tokens). It clears the stores and the snapshot like `logout` and emits a `sessionEnded` user event once, so the app can leave the signed-in screens instead of showing restored data it cannot drive. The event name is exported as `USER_EVENT_SESSION_ENDED`, and the reason is typed as `ESPCDFSessionEndReason` with `ESPCDFSessionEndedData` as the event data.
+
+### Fixed
+
+- **Stale snapshot nodes**: a node restored from the disk snapshot was never removed when the live sync no longer returned it. It stayed as an offline card and was saved into every later snapshot. `group.getNodes()` now drops snapshot nodes the fetch does not include, and `setGroupsList` drops snapshot nodes no home lists. Adaptors that fetch nodes themselves pass `{ complete: true }` to `addNodesToGroup` for the same. Live nodes are never touched.
+
 ## [v2.4.0]
 
 ### Added
