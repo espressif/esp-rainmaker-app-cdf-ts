@@ -14,6 +14,7 @@ import {
   ESPCDFGroupSharingRequestsByIDMap,
   ESPSDKAdaptorGroupSharingRequestsPaginationMap,
   ESPCDFPaginatedAPIResponse,
+  ESPCDFAttachNodesOptions,
 } from "../types";
 import {
   ERROR_MESSAGE_MAP,
@@ -185,6 +186,7 @@ class GroupStore {
    * Replaces the group tree with `groups` while keeping the instances the UI
    * already holds: groups (and sub-groups) with a known id are updated in place,
    * new ones are added, and ids missing from `groups` are removed and detached.
+   * Snapshot nodes that no home in `groups` lists are deleted from the node store.
    */
   @action setGroupsList(groups: ESPCDFGroup[]) {
     const incomingIds = new Set(groups.map((group) => group.id));
@@ -202,7 +204,30 @@ class GroupStore {
         this.groupsByIDMap[group.id] = this.#adoptNewGroup(group);
       }
     }
+    this.#dropUnreferencedSnapshotNodes();
     this.#rootStore.markTreeChanged();
+  }
+
+  /** Deletes snapshot nodes that no home lists. */
+  #dropUnreferencedSnapshotNodes(): void {
+    const referenced = new Set(
+      Object.values(this.groupsByIDMap).flatMap((home) => home.nodeIds ?? [])
+    );
+    const unreferenced = this.#rootStore.nodeStore.nodesList
+      .map((node) => node.id)
+      .filter((id) => !referenced.has(id));
+    this.#deleteSnapshotNodes(unreferenced);
+  }
+
+  /** Deletes the snapshot nodes (`_raw` is `null`) among `nodeIds`. Live nodes are kept. */
+  #deleteSnapshotNodes(nodeIds: Iterable<string>): void {
+    const nodeStore = this.#rootStore.nodeStore;
+    for (const id of nodeIds) {
+      const stored = nodeStore.getNodeById(id);
+      if (stored && stored._raw == null) {
+        nodeStore.deleteNode(id);
+      }
+    }
   }
 
   /** Makes a freshly transformed group observable and attaches it (recursively). */
@@ -277,10 +302,16 @@ class GroupStore {
    * group is a home, each room is filled from the same nodes by its `nodeIds`
    * (a room's nodes are always a subset of its home's), so one fetch per home
    * serves every room with no further calls.
+   * With `complete`, snapshot nodes the group lists but `nodes` lacks are deleted.
    * @param groupId - Home or room the nodes were fetched for
    * @param nodes - Freshly transformed nodes from the adaptor
+   * @param options - `complete` when `nodes` is the group's full fetch result
    */
-  @action attachNodesToGroup(groupId: string, nodes: ESPCDFNode[]): void {
+  @action attachNodesToGroup(
+    groupId: string,
+    nodes: ESPCDFNode[],
+    options: ESPCDFAttachNodesOptions = {}
+  ): void {
     const nodeStore = this.#rootStore.nodeStore;
     if (nodes.length > 0) {
       nodeStore.setNodesList(nodes);
@@ -301,6 +332,17 @@ class GroupStore {
         this.#addNodeDetails(room, members);
       }
     }
+
+    if (options.complete) {
+      this.#dropSnapshotOnlyNodes(group, stored);
+    }
+  }
+
+  /** Deletes snapshot nodes that `group` lists but `fetched` does not include. */
+  #dropSnapshotOnlyNodes(group: ESPCDFGroup, fetched: ESPCDFNode[]): void {
+    const fetchedIds = new Set(fetched.map((node) => node.id));
+    const missing = (group.nodeIds ?? []).filter((id) => !fetchedIds.has(id));
+    this.#deleteSnapshotNodes(missing);
   }
 
   /**
