@@ -40,6 +40,10 @@ export const EVENT_NODE_CONNECTED =
 export const EVENT_NODE_DISCONNECTED =
   ESP_CDF_NODE_SUBSCRIPTION_EVENTS.NODE_DISCONNECTED;
 
+// User events emitted outside a user operation
+/** Emitted once by `user.sessionEnded()` when the SDK session is gone. */
+export const USER_EVENT_SESSION_ENDED = "sessionEnded";
+
 // SERVICE TYPES
 export const ESPRM_SERVICE_SCENES = "esp.service.scenes";
 export const ESPRM_SERVICE_SCHEDULES = "esp.service.schedule";

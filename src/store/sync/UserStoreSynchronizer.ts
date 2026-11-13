@@ -12,6 +12,7 @@ import NodeStore from "../nodeStore";
 import AutomationStore from "../automationStore";
 import ScheduleStore from "../scheduleStore";
 import SceneStore from "../sceneStore";
+import { USER_EVENT_SESSION_ENDED } from "../../utils/constants";
 
 /**
  * Synchronizer for UserStore reactive operations
@@ -115,6 +116,7 @@ export class UserStoreSynchronizer {
 
       case "confirmAccountDeletion":
       case "logout":
+      case USER_EVENT_SESSION_ENDED:
         // Clear all stores and remove user (snapshot first: its key needs the user)
         void this.groupStore.rootStore.clearSnapshot().catch((error: unknown) => {
           console.warn("[UserStoreSynchronizer] snapshot clear failed:", error);

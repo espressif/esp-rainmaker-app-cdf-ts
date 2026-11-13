@@ -134,7 +134,8 @@ class UserStore {
         groupStore.currentHomeId = id;
       }),
       addGroup: (group) => groupStore.addGroup(group),
-      addNodesToGroup: (groupId, nodes) => groupStore.attachNodesToGroup(groupId, nodes),
+      addNodesToGroup: (groupId, nodes, options) =>
+        groupStore.attachNodesToGroup(groupId, nodes, options),
       onNodeUpdate: (update) => {
         this.rootStore.subscriptionStore.nodeUpdates.listen(update);
       },
