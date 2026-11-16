@@ -49,6 +49,23 @@ export type ESPCDFUserOperationType =
   | "addOnNetworkDevice"
   | "subscribeToNodeUpdates"
   | "unsubscribeFromNodeUpdates"
+  | "sessionEnded"
+
+/**
+ * Why the SDK session ended without a logout call: a 401 (`unauthorized`),
+ * the backend rejected the refresh token (`refreshRejected`), or the SDK found
+ * no stored tokens (`missingTokens`). Adaptors may pass other strings.
+ */
+export type ESPCDFSessionEndReason =
+  | "unauthorized"
+  | "refreshRejected"
+  | "missingTokens"
+  | string;
+
+/** Data of the `sessionEnded` user event. */
+export interface ESPCDFSessionEndedData {
+  reason: ESPCDFSessionEndReason;
+}
 
 export interface ESPCDFUserInfo {
   id: string;
