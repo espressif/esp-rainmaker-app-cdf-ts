@@ -20,6 +20,7 @@ import {
   ESPCDFCreateHomeRequestParams,
   AddDeviceParams,
   AddOnNetworkDeviceParams,
+  AddBleOnlyDeviceParams,
   ESPCDFSubscribeToNodeUpdatesRequestParams,
   ESPCDFMatterPrecommissionInfo,
   ESPCDFAssumeRoleRequest,
@@ -422,6 +423,28 @@ export class ESPCDFUser implements ESPCDFUserInterface {
       "addOnNetworkDevice",
       () =>
         this.operations.addOnNetworkDevice!(
+          this,
+          params,
+          this.__storeCallbacks!
+        ),
+      (node) => node
+    );
+  }
+
+  /**
+   * Add a device using BLE-only onboarding when firmware supports local control
+   * without Wi-Fi credentials.
+   */
+  async addBleOnlyDevice(
+    params: AddBleOnlyDeviceParams
+  ): Promise<ESPCDFNode | null> {
+    if (!this.__storeCallbacks || !this.operations.addBleOnlyDevice) {
+      return null;
+    }
+    return this.runAndEmit(
+      "addBleOnlyDevice",
+      () =>
+        this.operations.addBleOnlyDevice!(
           this,
           params,
           this.__storeCallbacks!

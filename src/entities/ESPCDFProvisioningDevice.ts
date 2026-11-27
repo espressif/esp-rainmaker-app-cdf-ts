@@ -167,6 +167,13 @@ export class ESPCDFProvisioningDevice implements ESPCDFProvisioningDeviceInterfa
   }
 
   /**
+   * Whether firmware supports skip-Wi-Fi BLE-only onboarding (`local_ctrl` + `ch_resp`).
+   */
+  async checkBleControlSupport(): Promise<boolean> {
+    return this.operations.checkBleControlSupport?.() ?? false;
+  }
+
+  /**
    * Clear the device's Wi-Fi state over the open provisioning session.
    *
    * Only the Wi-Fi credentials are cleared — the user-node association survives,

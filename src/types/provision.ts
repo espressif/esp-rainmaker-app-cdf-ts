@@ -329,6 +329,14 @@ export interface ESPCDFProvisioningDeviceOperations {
   checkOnNetworkProvisioning?(): Promise<boolean>;
 
   /**
+   * Check whether firmware supports skip-Wi-Fi BLE-only onboarding
+   * (`local_ctrl` + `ch_resp` in version info).
+   *
+   * Optional: adaptors may omit this; the entity wrapper defaults to `false`.
+   */
+  checkBleControlSupport?(): Promise<boolean>;
+
+  /**
    * Ask the device to clear its Wi-Fi state over the open provisioning session.
    *
    * Sent on the network-control endpoint, so it requires an established session
@@ -473,4 +481,18 @@ export const ESPCDFOnNetworkProgressMessages = {
   VERIFYING_NODE_ASSOCIATION: "Verifying node association",
   /** Mapping has been confirmed by the cloud. */
   USER_NODE_MAPPING_SUCCEED: "User node mapping succeed",
+} as const;
+
+/**
+ * Progress messages emitted during BLE-only onboarding (skip Wi-Fi) after
+ * cloud user-node mapping — proxy sync, metadata, verify, timezone.
+ */
+export const ESPCDFBleControlProgressMessages = {
+  FETCHING_CONFIG: "Fetching device configuration over BLE...",
+  REPORTING_CONFIG: "Reporting configuration to cloud...",
+  FETCHING_PARAMS: "Fetching device parameters over BLE...",
+  REPORTING_PARAMS: "Reporting parameters to cloud...",
+  UPDATING_METADATA: "Updating node metadata...",
+  SETUP_COMPLETE: "BLE control setup complete",
+  VERIFYING_BLE: "Verifying BLE control...",
 } as const;
