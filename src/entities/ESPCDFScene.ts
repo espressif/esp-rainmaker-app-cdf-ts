@@ -29,6 +29,7 @@ export class ESPCDFScene implements ESPCDFSceneInterface {
   devicesCount: number;
   operations: ESPCDFSceneOperation;
   adaptorIdentifier?: string; // Adaptor identifier from the node used to create the scene
+  outOfSyncMeta?: Record<string, any>;
   _raw: any;
   readonly events: ESPCDFOperationEventEmitter<
     ESPCDFScene,
@@ -48,6 +49,7 @@ export class ESPCDFScene implements ESPCDFSceneInterface {
     this.actions = sceneData.actions || {};
     this.devicesCount = sceneData.devicesCount || 0;
     this.adaptorIdentifier = sceneData.adaptorIdentifier;
+    this.outOfSyncMeta = sceneData.outOfSyncMeta || {};
     this._raw = sceneData._raw || sceneData;
     this.events = new ESPCDFOperationEventEmitter<
       ESPCDFScene,
@@ -129,5 +131,60 @@ export class ESPCDFScene implements ESPCDFSceneInterface {
 
   async activate(): Promise<ESPCDFAPIResponse> {
     return this.runAndEmit("activate", () => this.operations.activate(), (result) => result);
+  }
+
+  /**
+   * Adds out-of-sync metadata for a specific node
+   *
+   * This method stores metadata indicating that a node's scene configuration
+   * is not synchronized with the server state.
+   * @param nodeId - The identifier of the node
+   * @param value - The metadata value to store
+   * @example
+   * scene.addOutOfSyncMeta('node1', { lastSync: timestamp });
+   */
+  addOutOfSyncMeta(nodeId: string, value: any): void {
+    if (!this.outOfSyncMeta) {
+      this.outOfSyncMeta = {};
+    }
+    this.outOfSyncMeta[nodeId] = value;
+  }
+
+  /**
+   * Retrieves out-of-sync metadata for a specific node
+   * @param nodeId - The identifier of the node
+   * @returns The stored metadata for the node
+   * @example
+   * const syncStatus = scene.getOutOfSyncMeta('node1');
+   */
+  getOutOfSyncMeta(nodeId: string): any {
+    return this.outOfSyncMeta?.[nodeId];
+  }
+
+  /**
+   * Removes out-of-sync metadata for a specific node
+   *
+   * This method clears the stored metadata indicating that a node's scene
+   * configuration has been synchronized.
+   * @param nodeId - The identifier of the node
+   * @example
+   * scene.removeOutOfSyncMeta('node1');
+   */
+  removeOutOfSyncMeta(nodeId: string): void {
+    if (this.outOfSyncMeta) {
+      delete this.outOfSyncMeta[nodeId];
+    }
+  }
+
+  /**
+   * Clears all out-of-sync metadata
+   *
+   * This method removes all stored metadata about node synchronization status,
+   * effectively marking all nodes as synchronized.
+   * @example
+   * scene.clearOutOfSyncMeta();
+   */
+  clearOutOfSyncMeta(): void {
+    this.outOfSyncMeta = {};
   }
 }
