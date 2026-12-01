@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.4.3]
+
+### Added
+
+- **Scene out-of-sync metadata**: `ESPCDFScene` now supports `outOfSyncMeta` with `addOutOfSyncMeta()`, `getOutOfSyncMeta()`, `removeOutOfSyncMeta()` and `clearOutOfSyncMeta()`, matching `ESPCDFSchedule`, so the app can flag scenes that differ across devices.
+
 ## [v2.4.2]
 
 ### Added

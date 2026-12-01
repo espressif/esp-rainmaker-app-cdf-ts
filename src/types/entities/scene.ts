@@ -32,6 +32,7 @@ export interface ESPCDFSceneInterface {
   devicesCount?: number;
   operations: ESPCDFSceneOperation;
   adaptorIdentifier?: string; // Adaptor identifier from the node used to create the scene
+  outOfSyncMeta?: Record<string, any>;
   _raw: any;
 }
 
