@@ -47,6 +47,7 @@ export type ESPCDFUserOperationType =
   | "createHome"
   | "addDevice"
   | "addOnNetworkDevice"
+  | "addBleOnlyDevice"
   | "subscribeToNodeUpdates"
   | "unsubscribeFromNodeUpdates"
   | "sessionEnded"
@@ -155,6 +156,15 @@ export interface ESPCDFUserOperation {
     callbacks: GroupStoreCallbacks
   ): Promise<ESPCDFNode | null>;
   /**
+   * Add a device over BLE without Wi-Fi credentials when firmware supports
+   * BLE control onboarding. Optional for adaptors that do not implement it.
+   */
+  addBleOnlyDevice?(
+    user: ESPCDFUserInterface,
+    params: AddBleOnlyDeviceParams,
+    callbacks: GroupStoreCallbacks
+  ): Promise<ESPCDFNode | null>;
+  /**
    * Subscribe to node updates via the SDK subscription manager (e.g. notification channel).
    * Updates are forwarded to the CDF subscription store.
    */
@@ -219,6 +229,16 @@ export interface AddDeviceParams {
   deviceName?: string;
   ssid: string;
   password: string;
+  onProgress?: (response: ESPCDFProvisionResponse) => void;
+}
+
+/**
+ * Parameters for `user.addBleOnlyDevice` (BLE-only onboarding, skip Wi-Fi).
+ */
+export interface AddBleOnlyDeviceParams {
+  provisioningDevice: ESPCDFProvisioningDevice;
+  groupId: string;
+  pop?: string;
   onProgress?: (response: ESPCDFProvisionResponse) => void;
 }
 

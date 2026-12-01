@@ -175,7 +175,7 @@ export class ESPCDF {
     ) {
       return false;
     }
-    hydrateSnapshotIntoStore(this, parsed, config.liveTimeoutMs);
+    hydrateSnapshotIntoStore(this, parsed, config.options);
     this.#lastSnapshotKey = identity.key;
     // What was just restored is what is on disk: do not write it back.
     this.#lastSnapshotFingerprint = this.#currentSnapshotFingerprint();

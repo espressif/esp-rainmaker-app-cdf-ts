@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import type { ESPCDFNode } from "../entities/ESPCDFNode";
+import type { ESPCDFSnapshotNode } from "../services/snapshot";
 import type { ESPCDFStorageAdapterInterface } from "./storage";
 
 /**
@@ -16,8 +18,6 @@ export interface ESPCDFSnapshotConfig {
   storage: ESPCDFStorageAdapterInterface;
   /** Snapshots older than this are ignored on restore. */
   maxAgeMs: number;
-  /** How long a restored entity waits for the first live sync before an operation fails. Default 15 s. */
-  liveTimeoutMs?: number;
   /**
    * Quiet time after a store change before the snapshot is written, so a burst of
    * changes (a sync, a run of param updates) costs one write. Default 1.5 s.
@@ -25,4 +25,20 @@ export interface ESPCDFSnapshotConfig {
   persistDelayMs?: number;
   /** Storage key prefix. Default `espcdf.snapshot`. */
   keyPrefix?: string;
+  /** How a snapshot is restored; see {@link ESPCDFSnapshotOptions}. */
+  options?: ESPCDFSnapshotOptions;
+}
+
+/** How a snapshot is restored, passed as `snapshot.options`. */
+export interface ESPCDFSnapshotOptions {
+  /** How long a restored entity waits for the first live sync before an operation fails. Default 15 s. */
+  liveTimeoutMs?: number;
+  /**
+   * Builds a live node for a node saved in the snapshot, so it can be
+   * controlled before the first live sync (for example over BLE with no
+   * internet). Called once per saved node on restore. Return `undefined` to
+   * keep the default: a node whose operations wait for the first live sync.
+   * A node returned here is replaced by the next live sync like any other.
+   */
+  restoreNode?: (node: ESPCDFSnapshotNode) => ESPCDFNode | undefined;
 }
