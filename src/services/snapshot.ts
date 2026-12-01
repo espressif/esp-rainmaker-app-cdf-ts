@@ -21,6 +21,7 @@ import type {
   ESPCDFServiceParamInterface,
   ESPCDFServiceParamOperation,
 } from "../types";
+import type { ESPCDFSnapshotOptions } from "../types/snapshot";
 import { findGroupById } from "../utils/home";
 
 /**
@@ -34,6 +35,7 @@ import { findGroupById } from "../utils/home";
  * What is restored are real entities whose `operations` wait for the first
  * live sync and then forward to the live adaptor, so the first screen can paint
  * from disk and controls still work after a short wait.
+ * A node the app builds live through `restoreNode` does not wait.
  *
  * Follow-up (offline support): move local-control credentials (the service
  * param values of `esp.service.local_control`) to OS secure storage and let
@@ -271,8 +273,10 @@ export function createDeferredOperations<T extends object>(
 export function hydrateSnapshotIntoStore(
   store: ESPCDF,
   snapshot: ESPCDFSnapshot,
-  liveTimeoutMs = SNAPSHOT_DEFAULT_LIVE_TIMEOUT_MS
+  options: ESPCDFSnapshotOptions = {}
 ): void {
+  const { liveTimeoutMs = SNAPSHOT_DEFAULT_LIVE_TIMEOUT_MS, restoreNode } =
+    options;
   const whenLive = () => store.groupStore.whenLive(liveTimeoutMs);
   const nodeById = (id: string) => store.nodeStore.getNodeById(id);
   const deviceOf = (nodeId: string, name: string) =>
@@ -280,7 +284,20 @@ export function hydrateSnapshotIntoStore(
   const serviceOf = (nodeId: string, name: string) =>
     nodeById(nodeId)?.services?.find((service) => service.name === name);
 
+  /** The app's live node for a saved one, when it supplies any. */
+  const liveNodeFor = (entry: ESPCDFSnapshotNode): ESPCDFNode | undefined => {
+    if (!restoreNode) return undefined;
+    try {
+      return restoreNode(entry) ?? undefined;
+    } catch {
+      // A node that cannot be built live is restored the default way.
+      return undefined;
+    }
+  };
+
   const nodes = snapshot.nodes.map((entry) => {
+    const liveNode = liveNodeFor(entry);
+    if (liveNode) return liveNode;
     const devices: ESPCDFDeviceInterface[] = entry.devices.map((device) => ({
       name: device.name,
       displayName: device.displayName,
