@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.4.4]
+
+### Added
+
+- **OAuth login prompt**: `userStore.auth.loginWithOauth()` accepts `prompt: "login"` to make the sign-in page ask for the account again even when the browser remembers one.
+
 ## [v2.4.3]
 
 ### Added

@@ -38,4 +38,9 @@ export interface ESPCDFConfirmSignUpRequestPayload extends ESPCDFBaseRequestPayl
 
 export interface ESPCDFLoginWithOauthRequestPayload extends ESPCDFBaseRequestPayload {
   identityProvider: string;
+  /**
+   * `"login"` asks the adaptor's sign-in page to ask for the account again,
+   * even when the browser remembers one. Adaptors that cannot pass it ignore it.
+   */
+  prompt?: "login";
 }
