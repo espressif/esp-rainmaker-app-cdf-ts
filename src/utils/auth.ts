@@ -63,7 +63,8 @@ export class Auth {
   /**
    * Authenticates via OAuth (e.g. Google, Apple).
    * On success, stores the user in userStore; access via `userStore.user`.
-   * @param request - Contains `identityProvider` (e.g. "google", "apple")
+   * @param request - Contains `identityProvider` (e.g. "google", "apple") and
+   *   an optional `prompt: "login"`
    * @returns API response with the observed user entity
    */
   loginWithOauth = async (request: ESPCDFLoginWithOauthRequestPayload) => {
