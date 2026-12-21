@@ -103,6 +103,7 @@ export class ESPCDFNode implements ESPCDFNodeInterface {
   metadata?: Record<string, any>;
   tags?: string[];
   role?: string;
+  cloudTransport?: string;
   transportOrder?: string[];
   availableTransports?: Partial<Record<string, ESPCDFTransportConfig>>;
   operations: ESPCDFNodeOperation;
@@ -138,6 +139,7 @@ export class ESPCDFNode implements ESPCDFNodeInterface {
     this.metadata = nodeData.metadata;
     this.tags = nodeData.tags;
     this.role = nodeData.role;
+    this.cloudTransport = nodeData.cloudTransport;
     this.transportOrder = nodeData.transportOrder || [];
     this.availableTransports = nodeData.availableTransports || {};
     this.operations = nodeData.operations;
