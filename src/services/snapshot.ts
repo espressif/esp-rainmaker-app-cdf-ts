@@ -87,6 +87,7 @@ export interface ESPCDFSnapshotNode {
   metadata?: Record<string, unknown>;
   tags?: string[];
   role?: string;
+  cloudTransport?: string;
   transportOrder?: string[];
   isMatter?: boolean;
   nodeType?: string;
@@ -195,6 +196,7 @@ function serializeNode(node: ESPCDFNode): ESPCDFSnapshotNode {
     metadata: toPlain(node.metadata),
     tags: toPlain(node.tags),
     role: node.role,
+    cloudTransport: node.cloudTransport,
     transportOrder: toPlain(node.transportOrder),
     isMatter: node.isMatter,
     nodeType: node.nodeType,
@@ -363,6 +365,7 @@ export function hydrateSnapshotIntoStore(
       metadata: entry.metadata,
       tags: entry.tags,
       role: entry.role,
+      cloudTransport: entry.cloudTransport,
       transportOrder: entry.transportOrder ?? [],
       availableTransports: {},
       isMatter: entry.isMatter,
