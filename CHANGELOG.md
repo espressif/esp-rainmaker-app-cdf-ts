@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.4.5]
+
+### Added
+
+- **Node cloud transport**: `ESPCDFNode` now has an optional `cloudTransport` that reports how the cloud reaches the node, for example `mqtt` or `sidewalk`. It is updated on every sync and kept in the local snapshot, and it is undefined when the backend does not report it.
+
 ## [v2.4.4]
 
 ### Added
