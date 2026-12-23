@@ -217,6 +217,8 @@ export interface ESPCDFNodeInterface {
   metadata?: Record<string, any>;
   tags?: string[];
   role?: string;
+  /** How the cloud reaches the node, as the backend reports it (e.g. "mqtt", "sidewalk"). Undefined when not reported. */
+  cloudTransport?: string;
   /** Transport order - priority queue of transport modes */
   transportOrder?: string[];
   /** Available transports with their configurations */
